@@ -2,10 +2,10 @@ from multiprocessing import Pool
 import random
 from itertools import product
 from asyncio import events
+import os
 
 from mechanic.game import Game
 from mechanic.strategy import FileClient
-
 
 ###########################################
 maps = ['PillMap', 'PillHubbleMap', 'PillHillMap', 'PillCarcassMap', 'IslandMap', 'IslandHoleMap']
@@ -21,7 +21,7 @@ seed_2 = 2707
 
 MAX_GENERATION = 10
 MUTATION_PROB = 0.3
-POPULATION_SIZE = 10
+POPULATION_SIZE = 2
 
 PROCESS_POOL = 3
 
@@ -31,12 +31,20 @@ import math
 
 
 class Constant(ABC):
-    def __init__(self, val):
+    def __init__(self, name, val):
         self.value = val
+        self.name = name
 
     @abstractmethod
     def mutate(self):
         pass
+
+    @abstractmethod
+    def to_text(self):
+        pass
+
+    def __str__(self):
+        return self.name + " = " + str(self.value)
 
 
 class ZeroOneValue(Constant):
@@ -48,15 +56,21 @@ class ZeroOneValue(Constant):
         if self.value < 0:
             self.value *= -1.0
 
+    def to_text(self):
+        return "(ZeroOneValue, \"{0}\", {1})".format(self.name, self.value)
+
 
 class IntRange(Constant):
-    def __init__(self, a, b, val):
+    def __init__(self, name, a, b, val):
         self._a = a
         self._b = b
-        super().__init__(val)
+        super().__init__(name, val)
 
     def mutate(self):
         self.value = random.randint(self._a, self._b)
+
+    def to_text(self):
+        return "(IntRange, \"{0}\", {1}, {2}, {3})".format(self.name, self._a, self._b, self.value)
 
 
 class FloatValue(Constant):
@@ -66,30 +80,32 @@ class FloatValue(Constant):
             self.value = random.random() * 100.0 - 50.0
         else:
             step = random.random() * 2.0 - 1.0
-            self.value *= math.exp(abs(step)*step**3)
+            self.value *= math.exp(abs(step) * step ** 3)
 
-constants_proto = [("mutate_type", IntRange, 0, 2, 0),
-                   ("crossover_type", IntRange, 0, 1, 0),
-                   ("randomization_type", IntRange, 0, 1, 0),
-                   ("aim_type", IntRange,0 , 2, 0),
-                   ("aim_theta", IntRange, 0, 2, 1),
-                   ("my_danger_theta", IntRange, 0, 2, 1),
-                   ("enemy_danger_theta", IntRange, 0, 2, 1),
-                   ("aim_safety_coeff", ZeroOneValue, 1),
-                   ("aim_attack_coeff", ZeroOneValue, 1),
-                   ("my_danger_coeff", ZeroOneValue, 1),
-                   ("enemy_danger_coeff", ZeroOneValue, 1),
-                   ("use_sigmoid", IntRange, 0, 1, 0),
-                   ("aim_safety_shift", FloatValue, 0),
-                   ("aim_attack_shift", FloatValue, 0),
-                   ("my_danger_shift", FloatValue, 0),
-                   ("enemy_danger_shift", FloatValue, 0),
-                   ("aim_safety_sig_coeff", ZeroOneValue, 1),
-                   ("aim_attack_sig_coeff", ZeroOneValue, 1),
-                   ("my_danger_sig_coeff", ZeroOneValue, 1),
-                   ("enemy_danger_sig_coeff", ZeroOneValue, 1)]
+    def to_text(self):
+        return "(FloatValue, \"{0}\", {1})".format(self.name, self.value)
 
 
+constants_proto = [(IntRange, "mutate_type", 0, 2, 0),
+                   (IntRange, "crossover_type", 0, 1, 0),
+                   (IntRange, "randomization_type", 0, 1, 0),
+                   (IntRange, "aim_type", 0, 2, 0),
+                   (IntRange, "aim_theta", 0, 2, 1),
+                   (IntRange, "my_danger_theta", 0, 2, 1),
+                   (IntRange, "enemy_danger_theta", 0, 2, 1),
+                   (ZeroOneValue, "aim_safety_coeff", 1),
+                   (ZeroOneValue, "aim_attack_coeff", 1),
+                   (ZeroOneValue, "my_danger_coeff", 1),
+                   (ZeroOneValue, "enemy_danger_coeff", 1),
+                   (IntRange, "use_sigmoid", 0, 1, 0),
+                   (FloatValue, "aim_safety_shift", 0),
+                   (FloatValue, "aim_attack_shift", 0),
+                   (FloatValue, "my_danger_shift", 0),
+                   (FloatValue, "enemy_danger_shift", 0),
+                   (ZeroOneValue, "aim_safety_sig_coeff", 1),
+                   (ZeroOneValue, "aim_attack_sig_coeff", 1),
+                   (ZeroOneValue, "my_danger_sig_coeff", 1),
+                   (ZeroOneValue, "enemy_danger_sig_coeff", 1)]
 
 
 # double mirror(double val)
@@ -130,7 +146,7 @@ class Solution:
 
         # create random
         for v in proto:
-            self.values.append(v[1](*v[2:]))
+            self.values.append(v[0](*v[1:]))
             if mutate:
                 self.values[-1].mutate()
 
@@ -158,25 +174,46 @@ class Solution:
 
     @staticmethod
     def evaluate(solution):
-        print("\n************************\nstarting",  solution)
+        # print("\n************************\nstarting", solution)
         fitness = 0
-        winner, lives, tick = play_game(solution.start_string("strats/mini-ai-cup-3.exe", seed_1), "strats/ver_1.0.exe", games)
+        winner, lives, tick = play_game(solution.start_string("strats/mini-ai-cup-3.exe", seed_1), "strats/ver_1.0.exe",
+                                        games)
         if winner == 0:
             fitness += lives - tick / 20000
-        winner, lives, tick = play_game("strats/ver_1.0.exe",solution.start_string("strats/mini-ai-cup-3.exe", seed_2), games2)
+        winner, lives, tick = play_game("strats/ver_1.0.exe", solution.start_string("strats/mini-ai-cup-3.exe", seed_2),
+                                        games2)
         if winner == 1:
             fitness += lives - tick / 20000
         return fitness
 
     @staticmethod
     def open(log_dir, name):
-        return None
+        path = os.path.join(log_dir, "solution_" + name)
+        if not os.path.exists(path):
+            return None
+
+        with open(path, "r") as f:
+            lines = f.readlines()
+            s = Solution(False, eval("[" + ",".join(lines[1:]) + "]"))
+            s.fitness = float(lines[0])
+            return s
+
+    def save(self, log_dir, name):
+        if log_dir and not os.path.exists(log_dir):
+            os.makedirs(log_dir)
+        path = os.path.join(log_dir, "solution_" + name)
+        with open(path, "w") as f:
+            f.write(str(self.fitness))
+            f.write("\n")
+            for v in self.values:
+                f.write(v.to_text())
+                f.write("\n")
 
     def __str__(self):
         s = "SOLUTION ["
         r = "\n"
-        for i, t, in enumerate(constants_proto):
-            s += r + t[0] + "=" + str(self.values[i].value)
+        for v in self.values:
+            s += r + str(v)
             r = ",\n"
         return s + "]"
 
@@ -204,10 +241,16 @@ class Solver:
         for i in range(POPULATION_SIZE):
             sol = None
             if self.log_dir and restore:
-                sol = Solution.open(self.log_dir, i)
+                sol = Solution.open(self.log_dir, str(i))
             if not sol:
                 sol = Solution()
             prev_population.append(sol)
+
+        if self.log_dir and restore:
+            best = Solution.open(self.log_dir, "BEST")
+            if best is not None:
+                # replace worst with the best to recalculate it to
+                prev_population[-1] =  best
 
         # evaluate population
         prev_population = self.evaluate(prev_population)
@@ -237,6 +280,12 @@ class Solver:
             print("###########################################")
             print(best)
             print("^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^")
+
+            if self.log_dir:
+                best.save(self.log_dir, "BEST")
+
+                for i in range(POPULATION_SIZE):
+                    prev_population[i].save(self.log_dir, str(i))
 
             self.generations += 1
 

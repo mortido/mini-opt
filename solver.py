@@ -209,6 +209,8 @@ class Solution:
         # # just a little bit lower chance to pick int range value
         # if isinstance(self.values[i], IntRange):
         #     i = random.randint(0, len(constants_proto) - 1)
+            if isinstance(self.values[i], IntRange) and random.random()<0.5:
+                continue
             self.values[i].mutate()
 
     def merge(self, solution):

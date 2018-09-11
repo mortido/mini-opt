@@ -1,4 +1,4 @@
--6.06415
+0.9849
 (IntRange, "mutate_type", 0, 2, 0)
 (IntRange, "crossover_type", 0, 1, 0)
 (IntRange, "randomization_type", 0, 1, 0)

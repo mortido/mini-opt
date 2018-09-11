@@ -1,8 +1,8 @@
--12.6797
+-6.853250000000001
 (IntRange, "mutate_type", 0, 2, 0)
 (IntRange, "crossover_type", 0, 1, 0)
 (IntRange, "randomization_type", 0, 1, 0)
-(IntRange, "aim_type", 0, 2, 0)
+(IntRange, "aim_type", 0, 2, 2)
 (IntRange, "aim_theta", 0, 2, 1)
 (IntRange, "my_danger_theta", 0, 2, 1)
 (IntRange, "enemy_danger_theta", 0, 2, 1)
@@ -14,7 +14,7 @@
 (FloatValue, "aim_safety_shift", -28.25146909058813)
 (FloatValue, "aim_attack_shift", -68.79218629880765)
 (FloatValue, "my_danger_shift", 39.864725673860974)
-(FloatValue, "enemy_danger_shift", 47.98931875296265)
+(FloatValue, "enemy_danger_shift", -49.94281038720565)
 (ZeroOneValue, "aim_safety_sig_coeff", 0.4869778334629898)
 (ZeroOneValue, "aim_attack_sig_coeff", 0.3953491177817459)
 (ZeroOneValue, "my_danger_sig_coeff", 0.35966132059815803)

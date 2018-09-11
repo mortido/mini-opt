@@ -1,5 +1,5 @@
-4.2044
-(IntRange, "mutate_type", 0, 2, 2)
+9.2769
+(IntRange, "mutate_type", 0, 2, 0)
 (IntRange, "crossover_type", 0, 1, 0)
 (IntRange, "randomization_type", 0, 1, 0)
 (IntRange, "aim_type", 0, 2, 0)
@@ -16,6 +16,6 @@
 (FloatValue, "my_danger_shift", 39.864725673860974)
 (FloatValue, "enemy_danger_shift", 47.98931875296265)
 (ZeroOneValue, "aim_safety_sig_coeff", 0.4869778334629898)
-(ZeroOneValue, "aim_attack_sig_coeff", 0.3953491177817459)
+(ZeroOneValue, "aim_attack_sig_coeff", 0.5432900691851048)
 (ZeroOneValue, "my_danger_sig_coeff", 0.35966132059815803)
 (ZeroOneValue, "enemy_danger_sig_coeff", 0.9049543030788816)

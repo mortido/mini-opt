@@ -8,3 +8,4 @@ if __name__ == "__main__":
     solver = Solver(log_dir="solutions")
     best = solver.solve(restore=True)
     print("\n\nBEST COLUTION ****************************************************\n", best)
+

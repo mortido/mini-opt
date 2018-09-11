@@ -1,16 +1,9 @@
-import datetime
-import gzip
 import json
 
-import os
 import random
-
-import pyglet
+import os
 import asyncio
 from subprocess import Popen, PIPE
-
-from mechanic.constants import MAX_EXECUTION_TIME, REQUEST_MAX_TIME
-
 
 class Client(object):
     def get_command(self):
@@ -28,7 +21,7 @@ class Client(object):
 
 class FileClient(Client):
     def __init__(self, path_to_script):
-        self.process = Popen(path_to_script, stdout=PIPE, stdin=PIPE)
+        self.process = Popen(path_to_script, stdout=PIPE, stdin=PIPE, preexec_fn=os.setsid)
         self.last_message = None
 
     def send_message(self, t, d):

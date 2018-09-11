@@ -300,7 +300,7 @@ class Solver:
             best = Solution.open(self.log_dir, "BEST")
             if best is not None:
                 # replace worst with the best to recalculate it to
-                prev_population[-1] =  best
+                prev_population[-1] = best
 
         # evaluate population
         prev_population = self.evaluate(prev_population)

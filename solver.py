@@ -19,12 +19,12 @@ seed_2 = 2707
 
 ###################################################
 
-SURVIVED = 3
+SURVIVED = 5
 MAX_GENERATION = 1000
-MUTATION_PROB = 0.5
+MUTATION_PROB = 0.3
 POPULATION_SIZE = 18
 
-PROCESS_POOL = 3
+PROCESS_POOL = 2
 
 ###############################################
 from abc import ABC, abstractmethod
@@ -350,10 +350,14 @@ class Solver:
             # curr_population[0].mutate()
             idx = 0
 
-            for b in best_ones:
-                curr_population.append(b.copy())
-                curr_population[-1].mutate()
-                idx += 1
+            prev_population = best_ones + prev_population
+            curr_population.append(best_ones[0].copy())
+            curr_population[-1].mutate()
+            idx += 1
+            # for b in best_ones:
+            #     curr_population.append(b.copy())
+            #     curr_population[-1].mutate()
+            #     idx += 1
 
             for i in range(idx, POPULATION_SIZE):
                 parent_a, parent_b = self.get_parents(prev_population)

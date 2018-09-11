@@ -22,7 +22,7 @@ seed_2 = 2707
 SURVIVED = 3
 MAX_GENERATION = 1000
 MUTATION_PROB = 0.5
-POPULATION_SIZE = 6
+POPULATION_SIZE = 18
 
 PROCESS_POOL = 3
 
@@ -326,7 +326,7 @@ class Solver:
             for i in range(POPULATION_SIZE):
                 sol = Solution.open(self.log_dir, str(i))
                 if sol is not None:
-                    print(len(prev_population), " solution best restored")
+                    print(len(prev_population), " solution restored")
                     prev_population.append(sol)
 
         # fill population with random solutions.
@@ -392,7 +392,7 @@ class Solver:
             print("^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^")
 
             if self.log_dir:
-                best_ones[0].save(self.log_dir, "BEST")
+                # best_ones[0].save(self.log_dir, "BEST")
 
                 for i, p in enumerate(prev_population):
                     p.save(self.log_dir, str(i))

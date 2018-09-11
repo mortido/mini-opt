@@ -7,7 +7,6 @@ import os
 from mechanic.game import Game
 from mechanic.strategy import FileClient
 
-
 ###########################################
 maps = ['PillMap', 'PillHubbleMap', 'PillHillMap', 'PillCarcassMap', 'IslandMap', 'IslandHoleMap']
 cars = ['Buggy', 'Bus', 'SquareWheelsBuggy']
@@ -22,7 +21,7 @@ seed_2 = 2707
 
 MAX_GENERATION = 1000
 MUTATION_PROB = 0.3
-POPULATION_SIZE = 10
+POPULATION_SIZE = 21
 
 PROCESS_POOL = 3
 
@@ -108,7 +107,6 @@ constants_proto = [(IntRange, "mutate_type", 0, 2, 0),
                    (ZeroOneValue, "my_danger_sig_coeff", 1),
                    (ZeroOneValue, "enemy_danger_sig_coeff", 1)]
 
-
 # double mirror(double val)
 # {
 # if (val < 0)
@@ -126,6 +124,8 @@ constants_proto = [(IntRange, "mutate_type", 0, 2, 0),
 
 import os
 import signal
+import platform
+
 
 def play_game(strat1, strat2, matches):
     fc = FileClient(strat1)
@@ -174,11 +174,10 @@ def play_game(strat1, strat2, matches):
         loop.run_until_complete(game.tick())
         # print(game.all_players[0].lives, game.all_players[1].lives, game.tick_num)
 
-
-    # fc.process.terminate()
-    # sc.process.terminate()
-    os.killpg(os.getpgid(fc.process.pid), signal.SIGTERM)
-    os.killpg(os.getpgid(sc.process.pid), signal.SIGTERM)
+    fc.process.kill()
+    sc.process.kill()
+    # os.killpg(os.getpgid(fc.process.pid), signal.SIGTERM)
+    # os.killpg(os.getpgid(sc.process.pid), signal.SIGTERM)
     return game.all_players[0].lives, game.all_players[1].lives, game.tick_num
 
 
@@ -204,14 +203,18 @@ class Solution:
         return s
 
     def mutate(self):
-        for i in range(len(self.values)):
-        # i = random.randint(0, len(constants_proto) - 1)
-        # # just a little bit lower chance to pick int range value
-        # if isinstance(self.values[i], IntRange):
-        #     i = random.randint(0, len(constants_proto) - 1)
-            if isinstance(self.values[i], IntRange) and random.random()<0.5:
-                continue
+        while random.random() < 0.5:
+            i = random.randint(0, len(constants_proto) - 1)
             self.values[i].mutate()
+
+        # for i in range(len(self.values)):
+        #     # i = random.randint(0, len(constants_proto) - 1)
+        #     # # just a little bit lower chance to pick int range value
+        #     # if isinstance(self.values[i], IntRange):
+        #     #     i = random.randint(0, len(constants_proto) - 1)
+        #     if isinstance(self.values[i], IntRange) and random.random() < 0.5:
+        #         continue
+        #     self.values[i].mutate()
 
     def merge(self, solution):
         s = Solution()
@@ -227,13 +230,21 @@ class Solution:
         # compete = "./strats/smartguy"
         compete = "./strats/ver_1_0"
         test_strat = "./strats/opt_ver_1_0"
+
+        if platform.system() == "Windows":
+            compete += ".exe"
+            test_strat += ".exe"
         # print("\n************************\nstarting")
         fitness = 0
         lives_1, lives_2, tick = play_game(solution.start_string(test_strat, seed_1).split(), compete, games)
         fitness += lives_1 - lives_2 - tick / 20000
         lives_1, lives_2, tick = play_game(compete, solution.start_string(test_strat, seed_2).split(), games2)
         fitness += lives_2 - lives_1 - tick / 20000
-        print(fitness)
+        print("m_t={}, cr_t={}, rnd_t={}, aim_t={}, aim_th={}, my_dng_th={}, en_dng_th={}, sig={} :{}".format(
+            solution.values[0].value, solution.values[1].value, solution.values[2].value, solution.values[3].value,
+            solution.values[4].value, solution.values[5].value, solution.values[6].value, solution.values[11].value,
+            fitness
+        ))
         return fitness
 
     @staticmethod
@@ -292,7 +303,9 @@ class Solver:
             sol = None
             if self.log_dir and restore:
                 sol = Solution.open(self.log_dir, str(i))
-            if not sol:
+            if sol:
+                sol.mutate()
+            else:
                 sol = Solution()
             prev_population.append(sol)
 

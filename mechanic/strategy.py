@@ -21,7 +21,7 @@ class Client(object):
 
 class FileClient(Client):
     def __init__(self, path_to_script):
-        self.process = Popen(path_to_script, stdout=PIPE, stdin=PIPE, preexec_fn=os.setsid)
+        self.process = Popen(path_to_script, stdout=PIPE, stdin=PIPE)#, preexec_fn=os.setsid)
         self.last_message = None
 
     def send_message(self, t, d):

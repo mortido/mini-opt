@@ -8,7 +8,7 @@ from mechanic.game import Game
 from mechanic.strategy import FileClient
 
 ###########################################
-maps = ['PillMap', 'PillHubbleMap', 'PillHillMap', 'PillCarcassMap', 'IslandMap', 'IslandHoleMap']
+maps = ['PillMap', 'PillCarcassMap', 'IslandHoleMap', 'PillHubbleMap', 'PillHillMap', 'IslandMap', 'IslandHoleMap']
 cars = ['Buggy', 'Bus', 'SquareWheelsBuggy']
 
 games = [','.join(t) for t in product(maps, cars)]
@@ -19,9 +19,10 @@ seed_2 = 2707
 
 ###################################################
 
+SURVIVED = 3
 MAX_GENERATION = 1000
-MUTATION_PROB = 0.3
-POPULATION_SIZE = 21
+MUTATION_PROB = 0.5
+POPULATION_SIZE = 6
 
 PROCESS_POOL = 3
 
@@ -50,7 +51,7 @@ class Constant(ABC):
 class ZeroOneValue(Constant):
     def mutate(self):
         step = random.random() * 2.0 - 1.0
-        self.value += step ** 3
+        self.value += abs(step) * step ** 3
         if self.value > 1.0:
             self.value = 2 - self.value
         if self.value < 0:
@@ -127,55 +128,67 @@ import signal
 import platform
 
 
+# import pyglet
+# import pymunk.pyglet_util
+# import argparse
+#
+# from asyncio import events
+#
+# window = pyglet.window.Window(1200, 800, vsync=False)
+# draw_options = pymunk.pyglet_util.DrawOptions()
+# _ = pyglet.clock.ClockDisplay(interval=0.016)
+#
+# loop = events.new_event_loop()
+# events.set_event_loop(loop)
+#
+# @window.event
+# def on_draw():
+#     pyglet.gl.glClearColor(255, 255, 255, 255)
+#     window.clear()
+#     game.draw(draw_options)
+#     if not game.game_complete:
+#         future_message = loop.run_until_complete(game.tick())
+#     else:
+#         winner = game.get_winner()
+#         if winner:
+#             pyglet.text.Label("Player {} win".format(winner.id), font_name='Times New Roman',
+#                               font_size=36,
+#                               color=(255, 0, 0, 255),
+#                               x=600, y=500,
+#                               anchor_x='center', anchor_y='center').draw()
+#         else:
+#             pyglet.text.Label("Draw", font_name='Times New Roman',
+#                               font_size=36,
+#                               color=(255, 0, 0, 255),
+#                               x=600, y=500,
+#                               anchor_x='center', anchor_y='center').draw()
+#
+# pyglet.app.run()
+
 def play_game(strat1, strat2, matches):
+    # fc = FileClient(strat1)
     fc = FileClient(strat1)
     sc = FileClient(strat2)
     game = Game([fc, sc], matches)
 
-    # import pyglet
-    # import pymunk.pyglet_util
-    # import argparse
-    #
-    # from asyncio import events
-    #
-    # window = pyglet.window.Window(1200, 800, vsync=False)
-    # draw_options = pymunk.pyglet_util.DrawOptions()
-    # _ = pyglet.clock.ClockDisplay(interval=0.016)
-    #
-    # loop = events.new_event_loop()
-    # events.set_event_loop(loop)
-    #
-    # @window.event
-    # def on_draw():
-    #     pyglet.gl.glClearColor(255, 255, 255, 255)
-    #     window.clear()
-    #     game.draw(draw_options)
-    #     if not game.game_complete:
-    #         future_message = loop.run_until_complete(game.tick())
-    #     else:
-    #         winner = game.get_winner()
-    #         if winner:
-    #             pyglet.text.Label("Player {} win".format(winner.id), font_name='Times New Roman',
-    #                               font_size=36,
-    #                               color=(255, 0, 0, 255),
-    #                               x=600, y=500,
-    #                               anchor_x='center', anchor_y='center').draw()
-    #         else:
-    #             pyglet.text.Label("Draw", font_name='Times New Roman',
-    #                               font_size=36,
-    #                               color=(255, 0, 0, 255),
-    #                               x=600, y=500,
-    #                               anchor_x='center', anchor_y='center').draw()
-    #
-    # pyglet.app.run()
-
     loop = events.new_event_loop()
     while not game.game_complete:
         loop.run_until_complete(game.tick())
-        # print(game.all_players[0].lives, game.all_players[1].lives, game.tick_num)
 
-    fc.process.kill()
-    sc.process.kill()
+    fc.send_message("end_game", {})
+    sc.send_message("end_game", {})
+
+    # fc.process.kill()
+    # sc.process.kill()
+    fc.process.wait()
+    sc.process.wait()
+
+    # if fc.process.is_alive():
+    #     os.kill(fc.process.pid, signal.SIGTERM)
+    #
+    # if sc.process.is_alive():
+    #     os.kill(sc.process.pid, signal.SIGTERM)
+
     # os.killpg(os.getpgid(fc.process.pid), signal.SIGTERM)
     # os.killpg(os.getpgid(sc.process.pid), signal.SIGTERM)
     return game.all_players[0].lives, game.all_players[1].lives, game.tick_num
@@ -203,18 +216,18 @@ class Solution:
         return s
 
     def mutate(self):
-        while random.random() < 0.5:
-            i = random.randint(0, len(constants_proto) - 1)
-            self.values[i].mutate()
-
-        # for i in range(len(self.values)):
-        #     # i = random.randint(0, len(constants_proto) - 1)
-        #     # # just a little bit lower chance to pick int range value
-        #     # if isinstance(self.values[i], IntRange):
-        #     #     i = random.randint(0, len(constants_proto) - 1)
-        #     if isinstance(self.values[i], IntRange) and random.random() < 0.5:
-        #         continue
+        # while random.random() < 0.5:
+        #     i = random.randint(0, len(constants_proto) - 1)
         #     self.values[i].mutate()
+
+        for i in range(len(self.values)):
+            # i = random.randint(0, len(constants_proto) - 1)
+            # # just a little bit lower chance to pick int range value
+            # if isinstance(self.values[i], IntRange):
+            #     i = random.randint(0, len(constants_proto) - 1)
+            if isinstance(self.values[i], IntRange) and random.random() < 0.9:
+                continue
+            self.values[i].mutate()
 
     def merge(self, solution):
         s = Solution()
@@ -238,13 +251,16 @@ class Solution:
         fitness = 0
         lives_1, lives_2, tick = play_game(solution.start_string(test_strat, seed_1).split(), compete, games)
         fitness += lives_1 - lives_2 - tick / 20000
-        lives_1, lives_2, tick = play_game(compete, solution.start_string(test_strat, seed_2).split(), games2)
-        fitness += lives_2 - lives_1 - tick / 20000
-        print("m_t={}, cr_t={}, rnd_t={}, aim_t={}, aim_th={}, my_dng_th={}, en_dng_th={}, sig={} :{}".format(
-            solution.values[0].value, solution.values[1].value, solution.values[2].value, solution.values[3].value,
-            solution.values[4].value, solution.values[5].value, solution.values[6].value, solution.values[11].value,
-            fitness
-        ))
+        # lives_1, lives_2, tick = play_game(compete, solution.start_string(test_strat, seed_2).split(), games2)
+        # fitness += lives_2 - lives_1 - tick / 20000
+        print(
+            "m_t={0}, cr_t={1}, rnd_t={2}, aim_t={3}, aim_th={4}, my_dng_th={5}, en_dng_th={6}, aim_safety_c={7:.4f}, aim_attack_c={8:.4f}, m_dng_c={9:.4f}, en_dng_c={10:.4f}, sig={11} :{12:.4f}".format(
+                solution.values[0].value, solution.values[1].value, solution.values[2].value, solution.values[3].value,
+                solution.values[4].value, solution.values[5].value, solution.values[6].value, solution.values[7].value,
+                solution.values[8].value, solution.values[9].value, solution.values[10].value,
+                solution.values[11].value,
+                fitness
+            ))
         return fitness
 
     @staticmethod
@@ -297,35 +313,49 @@ class Solver:
         curr_population = []
         self.generations = 0
 
-        # TODO: add restoring from previous runs.
-        # fill population with random solutions.
-        for i in range(POPULATION_SIZE):
-            sol = None
-            if self.log_dir and restore:
-                sol = Solution.open(self.log_dir, str(i))
-            if sol:
-                sol.mutate()
-            else:
-                sol = Solution()
-            prev_population.append(sol)
-
+        best_ones = []
+        # try restore prev run
         if self.log_dir and restore:
-            best = Solution.open(self.log_dir, "BEST")
-            if best is not None:
-                # replace worst with the best to recalculate it to
-                prev_population[-1] = best
+            for j in range(SURVIVED):
+                best = Solution.open(self.log_dir, "BEST_" + str(j))
+                if best is not None:
+                    prev_population.append(best)
+                    best_ones.append(best)
+                    print(j, "best solution restored")
 
-        # evaluate population
-        prev_population = self.evaluate(prev_population)
-        best = prev_population[0].copy()
+            for i in range(POPULATION_SIZE):
+                sol = Solution.open(self.log_dir, str(i))
+                if sol is not None:
+                    print(len(prev_population), " solution best restored")
+                    prev_population.append(sol)
+
+        # fill population with random solutions.
+        if len(prev_population) == 0:
+            for i in range(POPULATION_SIZE):
+                prev_population.append(Solution())
+
+            # evaluate population
+            prev_population = self.evaluate(prev_population)
+            for j in range(SURVIVED):
+                best_ones.append(prev_population[j].copy())
+
+        print("^v^v^v^v^v^v^v^v^v^v^v^v^v^v^v^v^v^v^v^v^v^v^v^v^v")
+        print("Preparation ended")
+        print("^v^v^v^v^v^v^v^v^v^v^v^v^v^v^v^v^v^v^v^v^v^v^v^v^v")
 
         for generation in range(MAX_GENERATION):
 
             # copy best and mutate it
-            curr_population.append(best.copy())
-            curr_population[0].mutate()
+            # curr_population.append(best.copy())
+            # curr_population[0].mutate()
+            idx = 0
 
-            for i in range(POPULATION_SIZE - 1):
+            for b in best_ones:
+                curr_population.append(b.copy())
+                curr_population[-1].mutate()
+                idx += 1
+
+            for i in range(idx, POPULATION_SIZE):
                 parent_a, parent_b = self.get_parents(prev_population)
                 curr_population.append(parent_a.merge(parent_b))
 
@@ -335,32 +365,52 @@ class Solver:
             prev_population = self.evaluate(curr_population)
             curr_population.clear()
 
-            if prev_population[0].fitness > best.fitness:
-                best = prev_population[0].copy()
+            i = 0
+            j = 0
+            while i < SURVIVED:
+                if len(best_ones) == i:
+                    best_ones.append(prev_population[j].copy())
+                    i += 1
+                    j += 1
+                    continue
+
+                if best_ones[i].fitness < prev_population[j].fitness:
+                    best_ones[i] = prev_population[j].copy()
+                    i += 1
+                    j += 1
+                else:
+                    i += 1
+
+            # if prev_population[0].fitness > best.fitness:
+            #     best = prev_population[0].copy()
 
             print("###########################################")
-            print("GENERATION", self.generations, "BEST", best.fitness)
+            print("GENERATION", self.generations)
             print("###########################################")
-            print(best)
+            for i, b in enumerate(best_ones):
+                print(i, " >>>> ", b.fitness, b)
             print("^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^")
 
             if self.log_dir:
-                best.save(self.log_dir, "BEST")
+                best_ones[0].save(self.log_dir, "BEST")
 
-                for i in range(POPULATION_SIZE):
-                    prev_population[i].save(self.log_dir, str(i))
+                for i, p in enumerate(prev_population):
+                    p.save(self.log_dir, str(i))
+                for i, b in enumerate(best_ones):
+                    b.save(self.log_dir, "BEST_" + str(i))
 
             self.generations += 1
 
-        return best
+        return best_ones[0]
 
     def get_parents(self, population):
         # simple tournament selection
-        a = min(random.randint(0, POPULATION_SIZE - 1), random.randint(0, POPULATION_SIZE - 1))
-        b = min(random.randint(0, POPULATION_SIZE - 1), random.randint(0, POPULATION_SIZE - 1))
+        a = min(random.randint(0, len(population) - 1), random.randint(0, len(population) - 1))
+        b = min(random.randint(0, len(population) - 1), random.randint(0, len(population) - 1))
         return population[a], population[b]
 
     def evaluate(self, population):
+
         fitnesses = self.process_pool.map(Solution.evaluate, population)
         for i, f in enumerate(fitnesses):
             population[i].fitness = f

@@ -204,11 +204,12 @@ class Solution:
         return s
 
     def mutate(self):
-        i = random.randint(0, len(constants_proto) - 1)
-        # just a little bit lower chance to pick int range value
-        if isinstance(self.values[i], IntRange):
-            i = random.randint(0, len(constants_proto) - 1)
-        self.values[i].mutate()
+        for i in range(len(self.values)):
+        # i = random.randint(0, len(constants_proto) - 1)
+        # # just a little bit lower chance to pick int range value
+        # if isinstance(self.values[i], IntRange):
+        #     i = random.randint(0, len(constants_proto) - 1)
+            self.values[i].mutate()
 
     def merge(self, solution):
         s = Solution()

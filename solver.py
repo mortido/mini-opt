@@ -8,8 +8,9 @@ from mechanic.game import Game
 from mechanic.strategy import FileClient
 
 ###########################################
-maps = ['PillMap', 'PillCarcassMap', 'IslandHoleMap', 'PillHubbleMap', 'PillHillMap', 'IslandMap', 'IslandHoleMap', 'PillMap', 'PillCarcassMap', 'IslandHoleMap', 'PillHubbleMap', 'PillHillMap', 'IslandMap', 'IslandHoleMap']
-cars = ['Buggy', 'SquareWheelsBuggy', 'Bus']#Bus
+maps = ['PillMap', 'PillCarcassMap', 'IslandHoleMap', 'PillHubbleMap', 'PillHillMap', 'IslandMap', 'IslandHoleMap',
+        'PillMap', 'PillCarcassMap', 'IslandHoleMap', 'PillHubbleMap', 'PillHillMap', 'IslandMap', 'IslandHoleMap']
+cars = ['Buggy']#, 'SquareWheelsBuggy']#, 'Bus']#Bus
 
 games = [','.join(t) for t in product(maps, cars)]
 games2 = games[::-1]
@@ -24,7 +25,7 @@ MAX_GENERATION = 1000
 MUTATION_PROB = 0.3
 POPULATION_SIZE = 18
 
-PROCESS_POOL = 2
+PROCESS_POOL = 3
 
 ###############################################
 from abc import ABC, abstractmethod
@@ -121,15 +122,23 @@ class FloatValue(Constant):
 #                    ]
 
 # VERSION 2.2
-constants_proto = [(FloatValue, "a", 1.1),
-                   (FloatValue, "b", 5.5),
-                   (FloatValue, "c", 10.0),
+constants_proto = [(FloatValue, "a", 200),
+                   (FloatValue, "b", 2.42),
+                   (FloatValue, "c", 69.0),
                    (FloatValue, "d", 1.5),
                    (FloatValue, "e", 1),
-                   (FloatValue, "f", 1),
-                   (FloatValue, "g", 100),
+                   (FloatValue, "f", 1.2),
+                   (FloatValue, "g", 99.9),
+                   (FloatValue, "h", 1),
                    ]
-
+# (FloatValue, "a", 200.0)
+# (FloatValue, "b", 2.4287872000553765)
+# (FloatValue, "c", 69.35556699387328)
+# (FloatValue, "d", 1.4637013475869713)
+# (FloatValue, "e", 0.9993466454939748)
+# (FloatValue, "f", 0.6756274573542866)
+# (FloatValue, "g", 99.65275138429726)
+# (FloatValue, "h", 1.0)
 import os
 import signal
 import platform
@@ -389,7 +398,7 @@ class Solver:
                     continue
 
                 if best_ones[i].fitness < prev_population[j].fitness:
-                    best_ones[i] = prev_population[j].copy()
+                    best_ones = best_ones[:i] + [prev_population[j].copy()] + best_ones[i:-1]
                     i += 1
                     j += 1
                 else:

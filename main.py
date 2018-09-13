@@ -1,7 +1,7 @@
 import random
 import os
 
-from solver import Solution, Solver
+from solver_mut import Solution, Solver
 
 if __name__ == "__main__":
     random.seed(42)

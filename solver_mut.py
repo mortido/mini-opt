@@ -11,8 +11,10 @@ from mechanic.strategy import FileClient
 maps = ['PillMap', 'PillCarcassMap', 'IslandHoleMap', 'PillHubbleMap', 'PillHillMap', 'IslandMap', 'IslandHoleMap',
         'PillMap', 'PillCarcassMap', 'IslandHoleMap', 'PillHubbleMap', 'PillHillMap', 'IslandMap', 'IslandHoleMap',
         'PillMap', 'PillCarcassMap', 'IslandHoleMap', 'PillHubbleMap', 'PillHillMap', 'IslandMap', 'IslandHoleMap',
+        'PillMap', 'PillCarcassMap', 'IslandHoleMap', 'PillHubbleMap', 'PillHillMap', 'IslandMap', 'IslandHoleMap',
+        'PillMap', 'PillCarcassMap', 'IslandHoleMap', 'PillHubbleMap', 'PillHillMap', 'IslandMap', 'IslandHoleMap',
         'PillMap', 'PillCarcassMap', 'IslandHoleMap', 'PillHubbleMap', 'PillHillMap', 'IslandMap', 'IslandHoleMap']
-cars = ['Buggy']#, 'SquareWheelsBuggy']#, 'Bus']#Bus
+cars = ['Buggy', 'SquareWheelsBuggy']#]#, 'Bus']#Bus
 
 games = [','.join(t) for t in product(maps, cars)]
 games2 = games[::-1]
@@ -124,14 +126,14 @@ class FloatValue(Constant):
 #                    ]
 
 # VERSION 2.2
-constants_proto = [(FloatValue, "a", 200),
-                   (FloatValue, "b", 2.42),
-                   (FloatValue, "c", 69.0),
-                   (FloatValue, "d", 1.5),
-                   (FloatValue, "e", 1),
-                   (FloatValue, "f", 1.2),
-                   (FloatValue, "g", 99.9),
-                   (FloatValue, "h", 1),
+constants_proto = [(FloatValue, "a", 15),
+                   (FloatValue, "b", 13),
+                   (FloatValue, "c", 0.02),
+                   (FloatValue, "d", 500),
+                   (FloatValue, "e", 5.2),
+                   (FloatValue, "f", 50),
+                   (FloatValue, "g", 77),
+                   (FloatValue, "h", 500),
                    ]
 # (FloatValue, "a", 200.0)
 # (FloatValue, "b", 2.4287872000553765)

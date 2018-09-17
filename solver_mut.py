@@ -27,7 +27,7 @@ MAX_GENERATION = 1000
 MUTATION_PROB = 0.3
 POPULATION_SIZE = 18
 
-PROCESS_POOL = 3
+PROCESS_POOL = 2
 
 ###############################################
 from abc import ABC, abstractmethod

@@ -3,9 +3,11 @@ from lxml import html
 import sys
 import json
 
-solution = 14276
+solution = 14418
 MAX_PARSING_PAGE = 5
 PARSE_UNRANKED = True
+
+tops = ['Алексей Дичковский', 'Денис Уткин', 'Владимир Киселев']
 
 RANKED_PAGES_MAX = '//div[@id="ranked-games"]//ul[@class="pagination"]/li[last()]/a/@data-id'
 UNRANKED_PAGES_MAX = '//div[@id="unranked-games"]//ul[@class="pagination"]/li[last()]/a/@data-id'
@@ -23,15 +25,17 @@ map_stat = {}
 car_stat = {}
 map_car_stat = {}
 solutions_stat = {}
+map_car_top_stat = {}
 
 matches_count = 0
+draws_count = 0
 match_wins = 0
 game_wins = 0
 games_count = 0
 
-
 def process_session(tree, is_unranked=False):
     global matches_count
+    global draws_count
     global match_wins
     global game_wins
     global games_count
@@ -45,6 +49,7 @@ def process_session(tree, is_unranked=False):
     if len(names) != 2:
         # that guy without name.....
         print("NO NAME ERROR!")
+        return
 
     solutions = [int(s.strip()[1:-1]) for s in tree.xpath('./td/a[position()=2 or position()=4]/text()')]
 
@@ -70,10 +75,12 @@ def process_session(tree, is_unranked=False):
     enemy_id = 0
     current_map_id = 0
     current_car_id = 0
-    current_lives = 5
+    current_lives_1 = 5
+    current_lives_2 = 5
 
     player_wins = {}
     player_loses = {}
+    player_draws = {}
 
     for line in replay:
         if line['type'] == 'tick':
@@ -81,9 +88,13 @@ def process_session(tree, is_unranked=False):
         if line['type'] == 'new_match':
             if current_map_id != 0:
                 # TODO: draw game
-                if current_lives > line['params']['lives']['1']:
-                    current_lives = line['params']['lives']['1']
-
+                if current_lives_2 > line['params']['lives']['2'] and current_lives_1 > line['params']['lives']['1']:
+                    temp_map = player_draws.get(current_map_id, {})
+                    temp_car = temp_map.get(current_car_id, 0)
+                    temp_car += 1
+                    temp_map[current_car_id] = temp_car
+                    player_draws[current_map_id] = temp_map
+                elif current_lives_1 > line['params']['lives']['1']:
                     temp_map = player_loses.get(current_map_id, {})
                     temp_car = temp_map.get(current_car_id, 0)
                     temp_car += 1
@@ -95,6 +106,9 @@ def process_session(tree, is_unranked=False):
                     temp_car += 1
                     temp_map[current_car_id] = temp_car
                     player_wins[current_map_id] = temp_map
+
+                current_lives_1 = line['params']['lives']['1']
+                current_lives_2 = line['params']['lives']['2']
 
             current_map_id = line['params']['proto_map']['external_id']
             current_car_id = line['params']['proto_car']['external_id']
@@ -124,28 +138,36 @@ def process_session(tree, is_unranked=False):
         player_loses = player_wins
         player_wins = temp
 
+
     for mp in player_wins:
         m = player_wins[mp]
         for car in m:
             v = m[car]
 
-            a = car_stat.get(car, [0, 0])
+            a = car_stat.get(car, [0, 0, 0])
             a[0] += v
             car_stat[car] = a
 
-            a = map_stat.get(mp, [0, 0])
+            a = map_stat.get(mp, [0, 0, 0])
             a[0] += v
             map_stat[mp] = a
 
-            a = solutions_stat.get(solutions[have_we_won], [0, 0])
+            a = solutions_stat.get(solutions[have_we_won], [0, 0, 0])
             a[0] += v
             solutions_stat[solutions[have_we_won]] = a
 
             a = map_car_stat.get(mp, {})
-            b = a.get(car, [0, 0])
+            b = a.get(car, [0, 0, 0])
             b[0] += v
             a[car] = b
             map_car_stat[mp] = a
+
+            if names[have_we_won] in tops:
+                a = map_car_top_stat.get(mp, {})
+                b = a.get(car, [0, 0, 0])
+                b[0] += v
+                a[car] = b
+                map_car_top_stat[mp] = a
 
             match_wins += v
             matches_count += v
@@ -155,25 +177,65 @@ def process_session(tree, is_unranked=False):
         for car in m:
             v = m[car]
 
-            a = car_stat.get(car, [0, 0])
+            a = car_stat.get(car, [0, 0, 0])
             a[1] += v
             car_stat[car] = a
 
-            a = map_stat.get(mp, [0, 0])
+            a = map_stat.get(mp, [0, 0, 0])
             a[1] += v
             map_stat[mp] = a
 
-            a = solutions_stat.get(solutions[have_we_won], [0, 0])
+            a = solutions_stat.get(solutions[have_we_won], [0, 0, 0])
             a[1] += v
             solutions_stat[solutions[have_we_won]] = a
 
             a = map_car_stat.get(mp, {})
-            b = a.get(car, [0, 0])
+            b = a.get(car, [0, 0, 0])
             b[1] += v
             a[car] = b
             map_car_stat[mp] = a
 
+            if names[have_we_won] in tops:
+                a = map_car_top_stat.get(mp, {})
+                b = a.get(car, [0, 0, 0])
+                b[1] += v
+                a[car] = b
+                map_car_top_stat[mp] = a
+
             matches_count += v
+
+    for mp in player_draws:
+        m = player_draws[mp]
+        for car in m:
+            v = m[car]
+
+            a = car_stat.get(car, [0, 0, 0])
+            a[2] += v
+            car_stat[car] = a
+
+            a = map_stat.get(mp, [0, 0, 0])
+            a[2] += v
+            map_stat[mp] = a
+
+            a = solutions_stat.get(solutions[have_we_won], [0, 0, 0])
+            a[2] += v
+            solutions_stat[solutions[have_we_won]] = a
+
+            a = map_car_stat.get(mp, {})
+            b = a.get(car, [0, 0, 0])
+            b[2] += v
+            a[car] = b
+            map_car_stat[mp] = a
+
+            if names[have_we_won] in tops:
+                a = map_car_top_stat.get(mp, {})
+                b = a.get(car, [0, 0, 0])
+                b[2] += v
+                a[car] = b
+                map_car_top_stat[mp] = a
+
+            matches_count += v
+            draws_count += v
 
     print(solutions, have_we_won, solutions[1 - have_we_won], solutions[have_we_won])
     # print(player_loses)
@@ -211,8 +273,8 @@ while page <= min(MAX_PARSING_PAGE, max(rp_max, urp_max)):
 
 
 def print_winrate(winrates):
-    for name, rate, count in sorted(winrates, reverse=True, key=lambda x: x[1]):
-        print("{0:-<50} {1:.2f}% of {2}".format(name, rate, count))
+    for name, rate, count, draws in sorted(winrates, reverse=True, key=lambda x: x[1]):
+        print("{0:-<50} {1:.2f}% of {2} and {3} draws".format(name, rate, count, draws))
     print('======================================================')
 
 
@@ -227,7 +289,7 @@ print('MAPS:')
 rates = []
 for i in map_stat:
     count = sum(map_stat[i])
-    rates.append((MAPS[i], 100 * map_stat[i][0] / count, count))
+    rates.append((MAPS[i], 100 * map_stat[i][0] / count, count, map_stat[i][2]))
 
 print_winrate(rates)
 
@@ -235,7 +297,7 @@ print('CARS:')
 rates = []
 for i in car_stat:
     count = sum(car_stat[i])
-    rates.append((CARS[i], 100 * car_stat[i][0] / count, count))
+    rates.append((CARS[i], 100 * car_stat[i][0] / count, count, car_stat[i][2]))
 
 print_winrate(rates)
 
@@ -244,12 +306,20 @@ rates = []
 for i in map_car_stat:
     for j in map_car_stat[i]:
         count = sum(map_car_stat[i][j])
-        rates.append(("{0}-{1}".format(MAPS[i], CARS[j]), 100 * map_car_stat[i][j][0] / count, count))
+        rates.append(("{0}-{1}".format(MAPS[i], CARS[j]), 100 * map_car_stat[i][j][0] / count, count, map_car_stat[i][j][2]))
 print_winrate(rates)
 
 print('SOLUTIONS (match winrate):')
 rates = []
 for i in solutions_stat:
     count = sum(solutions_stat[i])
-    rates.append(("{0} ({1})".format(PLAYERS[i], i), 100 * solutions_stat[i][0] / count, count))
+    rates.append(("{0} ({1})".format(PLAYERS[i], i), 100 * solutions_stat[i][0] / count, count, solutions_stat[i][2]))
+print_winrate(rates)
+
+print('AGAINST TOP:')
+rates = []
+for i in map_car_top_stat:
+    for j in map_car_top_stat[i]:
+        count = sum(map_car_top_stat[i][j])
+        rates.append(("{0}-{1}".format(MAPS[i], CARS[j]), 100 * map_car_top_stat[i][j][0] / count, count, map_car_top_stat[i][j][2]))
 print_winrate(rates)

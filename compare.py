@@ -10,10 +10,10 @@ from mechanic.strategy import FileClient
 maps = ['PillMap', 'PillCarcassMap', 'IslandHoleMap', 'PillHubbleMap', 'PillHillMap', 'IslandMap']
 cars = ['Buggy', 'SquareWheelsBuggy']  # , 'Bus']
 
-LIVES_PER_MAP_PER_SIDE = 100
-PROCESS_POOL = 3
+LIVES_PER_MAP_PER_SIDE = 10
+PROCESS_POOL = 2
 
-TEST_STRAT = "../mini-ai-cup-3/cmake-build-release/mini-ai-cup-3"
+TEST_STRAT = "../mini-ai-cup-3/cmake-build-release/mini-ai-cup-3_copy"
 COPETE_STRAT = "./strats/ver_2_1"
 
 if platform.system() == "Windows":

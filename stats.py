@@ -3,8 +3,8 @@ from lxml import html
 import sys
 import json
 
-solution = 14418
-MAX_PARSING_PAGE = 5
+solution = 14500
+MAX_PARSING_PAGE = 3
 PARSE_UNRANKED = True
 
 tops = ['Алексей Дичковский', 'Денис Уткин', 'Владимир Киселев']

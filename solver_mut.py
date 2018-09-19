@@ -8,13 +8,13 @@ from mechanic.game import Game
 from mechanic.strategy import FileClient
 
 ###########################################
-maps = ['PillMap', 'PillCarcassMap', 'IslandHoleMap', 'PillHubbleMap', 'PillHillMap', 'IslandMap', 'IslandHoleMap',
-        # 'PillMap', 'PillCarcassMap', 'IslandHoleMap', 'PillHubbleMap', 'PillHillMap', 'IslandMap', 'IslandHoleMap',
-        'PillMap', 'PillCarcassMap', 'IslandHoleMap', 'PillHubbleMap', 'PillHillMap', 'IslandMap', 'IslandHoleMap',
-        'PillMap', 'PillCarcassMap', 'IslandHoleMap', 'PillHubbleMap', 'PillHillMap', 'IslandMap', 'IslandHoleMap',
-        # 'PillMap', 'PillCarcassMap', 'IslandHoleMap', 'PillHubbleMap', 'PillHillMap', 'IslandMap', 'IslandHoleMap',
-        'PillMap', 'PillCarcassMap', 'IslandHoleMap', 'PillHubbleMap', 'PillHillMap', 'IslandMap', 'IslandHoleMap']
-cars = ['Buggy', 'SquareWheelsBuggy']#]#, 'Bus']#Bus
+maps = ['PillMap', 'PillCarcassMap', 'IslandHoleMap', 'PillHubbleMap', 'PillHillMap', 'IslandMap',
+        'PillMap', 'PillCarcassMap', 'IslandHoleMap', 'PillHubbleMap', 'PillHillMap', 'IslandMap',
+        'PillMap', 'PillCarcassMap', 'IslandHoleMap', 'PillHubbleMap', 'PillHillMap', 'IslandMap',
+        'PillMap', 'PillCarcassMap', 'IslandHoleMap', 'PillHubbleMap', 'PillHillMap', 'IslandMap',
+        'PillMap', 'PillCarcassMap', 'IslandHoleMap', 'PillHubbleMap', 'PillHillMap', 'IslandMap',
+        'PillMap', 'PillCarcassMap', 'IslandHoleMap', 'PillHubbleMap', 'PillHillMap', 'IslandMap', ]
+cars = ['Buggy']  # , 'SquareWheelsBuggy']#]#, 'Bus']#Bus
 
 games = [','.join(t) for t in product(maps, cars)]
 games2 = games[::-1]
@@ -86,10 +86,12 @@ class FloatValue(Constant):
             self.value = random.random() * 100.0 - 50.0
         else:
             step = random.random() * 2.0 - 1.0
+            # step = random.random() - 0.5
             self.value *= math.exp(abs(step) * step ** 3)
 
     def to_text(self):
         return "(FloatValue, \"{0}\", {1})".format(self.name, self.value)
+
 
 # VERSION 1.0
 # constants_proto = [(IntRange, "mutate_type", 0, 2, 0),
@@ -126,14 +128,17 @@ class FloatValue(Constant):
 #                    ]
 
 # VERSION 2.2
-constants_proto = [(FloatValue, "a", -1),
-                   (FloatValue, "b", 5.4),
-                   (FloatValue, "c", 120),
-                   (FloatValue, "d", 20),
-                   (FloatValue, "e", 0.02),
-                   (FloatValue, "f", 0.5),
-                   # (FloatValue, "g", 77),
-                   # (FloatValue, "h", 500),
+constants_proto = [(FloatValue, "a", 0.15),
+                   (FloatValue, "b", 700),
+                   (FloatValue, "c", -0.95),
+                   (FloatValue, "d", 0.005),
+                   (FloatValue, "e", 5),
+                   (FloatValue, "f", 150),
+                   (FloatValue, "g", -100),
+                   (FloatValue, "h", -20),
+                   (FloatValue, "i", 0.05),
+                   (FloatValue, "j", 0.3),
+                   (FloatValue, "k", 2.5),
                    ]
 # (FloatValue, "a", 200.0)
 # (FloatValue, "b", 2.4287872000553765)
@@ -245,8 +250,8 @@ class Solution:
             # # just a little bit lower chance to pick int range value
             # if isinstance(self.values[i], IntRange):
             #     i = random.randint(0, len(constants_proto) - 1)
-            if isinstance(self.values[i], IntRange) and random.random() < 0.9:
-                continue
+            # if isinstance(self.values[i], IntRange) and random.random() < 0.9:
+            #     continue
             self.values[i].mutate()
 
     def merge(self, solution):
@@ -261,9 +266,9 @@ class Solution:
     @staticmethod
     def evaluate(solution):
         # compete = "./strats/smartguy"
-        compete = "./strats/ver_2_1"
+        compete = "./strats/ver_2_1_1"
         # test_strat = "./strats/opt_ver_1_0"
-        test_strat = "./strats/opt_ver_2_2"
+        test_strat = "./strats/opt_ver_2_4"
 
         if platform.system() == "Windows":
             compete += ".exe"

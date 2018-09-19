@@ -8,16 +8,16 @@ from mechanic.strategy import FileClient
 
 ###########################################
 maps = ['PillMap', 'PillCarcassMap', 'IslandHoleMap', 'PillHubbleMap', 'PillHillMap', 'IslandMap']
-cars = ['Buggy', 'SquareWheelsBuggy']  # , 'Bus']
+cars = ['Buggy', 'SquareWheelsBuggy', 'Bus']
 # cars = ['Bus']
 # cars = ['Buggy']
 # cars = ['SquareWheelsBuggy']
 
-LIVES_PER_MAP_PER_SIDE = 10
-PROCESS_POOL = 3
+LIVES_PER_MAP_PER_SIDE = 25
+PROCESS_POOL = 2
 
-TEST_STRAT = "./strats/ver_2_3"#"../mini-ai-cup-3/cmake-build-release/mini-ai-cup-3"
-COPETE_STRAT = "./strats/ver_2_3"
+TEST_STRAT = "../mini-ai-cup-3/cmake-build-release/ver_2_4_fix"#mini-ai-cup-3"
+COPETE_STRAT = "./strats/ver_2_1"
 
 if platform.system() == "Windows":
     TEST_STRAT += ".exe"

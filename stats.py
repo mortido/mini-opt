@@ -8,9 +8,9 @@ solution = 14500
 MAX_PARSING_PAGE = 10
 PARSE_UNRANKED = True
 
-tops = ['Алексей Дичковский', 'Денис Уткин', 'Владимир Киселев', 'Алексей Москвин']
-# tops = [14508]#, 'Денис Уткин', 'Владимир Киселев', 'Алексей Москвин']
-ONLY_TOPS = False
+# tops = ['Алексей Дичковский', 'Денис Уткин', 'Владимир Киселев', 'Алексей Москвин']
+tops = [14508]#, 'Денис Уткин', 'Владимир Киселев', 'Алексей Москвин']
+ONLY_TOPS = True
 
 CACHE_DIR = "./sessions/"
 
@@ -159,14 +159,14 @@ def process_session(tree, is_unranked=False):
                 temp_car += 1
                 temp_map[current_car_id] = temp_car
                 player_loses[current_map_id] = temp_map
-                we_won = int(1-our_id)
+                we_won = int(our_id)
             else:
                 temp_map = player_wins.get(current_map_id, {})
                 temp_car = temp_map.get(current_car_id, 0)
                 temp_car += 1
                 temp_map[current_car_id] = temp_car
                 player_wins[current_map_id] = temp_map
-                we_won = int(our_id)
+                we_won = int(1-our_id)
 
     if our_id:
         temp = player_loses

@@ -4,13 +4,16 @@ import sys
 import os
 import json
 
-solution = 14500
-MAX_PARSING_PAGE = 10
+import numpy as np
+import pandas as pd
+
+solution = 14728
+MAX_PARSING_PAGE = 20
 PARSE_UNRANKED = True
 
 # tops = ['Алексей Дичковский', 'Денис Уткин', 'Владимир Киселев', 'Алексей Москвин']
-tops = [14508]#, 'Денис Уткин', 'Владимир Киселев', 'Алексей Москвин']
-ONLY_TOPS = True
+tops = [14500]  # , 'Денис Уткин', 'Владимир Киселев', 'Алексей Москвин']
+ONLY_TOPS = False
 
 CACHE_DIR = "./sessions/"
 
@@ -38,6 +41,8 @@ match_wins = 0
 game_wins = 0
 games_count = 0
 
+global_df = pd.DataFrame(columns=['game', 'win', 'tick', 'angle', 'side', 'enemy_angle'])
+
 
 def process_session(tree, is_unranked=False):
     global matches_count
@@ -45,6 +50,7 @@ def process_session(tree, is_unranked=False):
     global match_wins
     global game_wins
     global games_count
+    global global_df
 
     if not os.path.exists(CACHE_DIR):
         os.makedirs(CACHE_DIR)
@@ -79,7 +85,7 @@ def process_session(tree, is_unranked=False):
 
     replay = None
     try:
-        fn = os.path.join(CACHE_DIR, str(game)+".json")
+        fn = os.path.join(CACHE_DIR, str(game) + ".json")
         if os.path.exists(fn):
             with open(fn) as f:
                 data = json.load(f)
@@ -115,10 +121,22 @@ def process_session(tree, is_unranked=False):
 
     we_won = 0
 
+    df = pd.DataFrame(columns=['game', 'win', 'tick', 'angle', 'side', 'enemy_angle'])
+    tick = 0
     for line in replay:
         if line['type'] == 'tick':
-            continue
+            if current_map_id == 5 and current_car_id == 1 and line['params']['cars']['1'][5]and line['params']['cars']['2'][5]:
+                df = df.append({'game': game,
+                           'tick': tick,
+                           'angle': line['params']['cars'][str(our_id + 1)][1],
+                           'enemy_angle': line['params']['cars'][str(2 - our_id)][1],
+                           'side': our_id,
+                           'win': -1,
+                           }, ignore_index=True)
+
+            tick += 1
         if line['type'] == 'new_match':
+            tick = 0
             if current_map_id != 0:
                 # TODO: draw game
                 if current_lives_2 > line['params']['lives']['2'] and current_lives_1 > line['params']['lives']['1']:
@@ -133,12 +151,17 @@ def process_session(tree, is_unranked=False):
                     temp_car += 1
                     temp_map[current_car_id] = temp_car
                     player_loses[current_map_id] = temp_map
+                    we_won = int(our_id)
                 else:
                     temp_map = player_wins.get(current_map_id, {})
                     temp_car = temp_map.get(current_car_id, 0)
                     temp_car += 1
                     temp_map[current_car_id] = temp_car
                     player_wins[current_map_id] = temp_map
+                    we_won = int(1 - our_id)
+
+                if we_won and current_map_id == 5:
+                    df['win'] = 1
 
                 current_lives_1 = line['params']['lives']['1']
                 current_lives_2 = line['params']['lives']['2']
@@ -166,7 +189,9 @@ def process_session(tree, is_unranked=False):
                 temp_car += 1
                 temp_map[current_car_id] = temp_car
                 player_wins[current_map_id] = temp_map
-                we_won = int(1-our_id)
+                we_won = int(1 - our_id)
+
+    global_df = global_df.append(df, ignore_index=True)
 
     if our_id:
         temp = player_loses
@@ -317,3 +342,6 @@ for i in map_car_top_stat:
         rates.append(("{0}-{1}".format(MAPS[i], CARS[j]), 100 * map_car_top_stat[i][j][0] / count, count,
                       map_car_top_stat[i][j][2], map_car_top_stat[i][j][3]))
 print_winrate(rates)
+
+
+global_df.to_csv("test.csv")
